@@ -453,7 +453,7 @@ function startRaceSequence() {
   playerCar.name = selectedDifficulty === 'VERSTAPPEN' ? 'CHALLENGER (YOU)' : 'VER #1 (YOU)';
   aiControllers.forEach((ctrl) => {
     ctrl.car.totalLaps = totalLaps;
-    ctrl.car.mesh.visible = !isTimeTrial;
+    if (ctrl.car.group) ctrl.car.group.visible = !isTimeTrial;
     ctrl.setDifficulty(selectedDifficulty);
   });
 
@@ -587,10 +587,10 @@ async function init() {
     });
 
     loadingProgress.style.width = '100%';
-    loadingScreen.classList.add('hidden');
 
     selectCircuit(selectedCircuit);
     openLobby(false);
+    loadingScreen.classList.add('hidden');
 
     window.__F1_GAME__ = {
       getState: () => ({
@@ -620,6 +620,7 @@ async function init() {
     requestAnimationFrame(animate);
   } catch (err) {
     console.error('F1 Game Init Error:', err);
+    loadingScreen.classList.remove('hidden');
     loadingStatus.textContent = `載入失敗：${err.message}`;
   }
 }
