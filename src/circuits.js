@@ -209,89 +209,199 @@ function getMonacoControlPoints() {
   ];
 }
 
-function createRoadTexture(isStreet = false) {
-  const w = 512;
-  const h = 512;
+function createRoadTextures(isStreet = false) {
+  const w = 1024;
+  const h = 1024;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d');
 
-  // Rich dark F1 asphalt base
-  ctx.fillStyle = isStreet ? '#2b2f38' : '#262930';
+  // Bump canvas for crisp micro-grain sunlight specular relief
+  const cb = document.createElement('canvas');
+  cb.width = w;
+  cb.height = h;
+  const bctx = cb.getContext('2d');
+  bctx.fillStyle = '#808080';
+  bctx.fillRect(0, 0, w, h);
+
+  // Rich F1 tarmac base
+  ctx.fillStyle = isStreet ? '#2a2f38' : '#24272f';
   ctx.fillRect(0, 0, w, h);
 
-  // Fine asphalt grain
-  for (let i = 0; i < 16000; i++) {
+  // Multi-scale mineral aggregate grain
+  for (let i = 0; i < 42000; i++) {
     const x = Math.random() * w;
     const y = Math.random() * h;
-    const v = 30 + Math.floor(Math.random() * 28);
+    const sz = Math.random() < 0.78 ? 2 : 3;
+    const v = 26 + Math.floor(Math.random() * 34);
     ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
-    ctx.fillRect(x, y, 2, 2);
+    ctx.fillRect(x, y, sz, sz);
+    const bv = 95 + Math.floor(Math.random() * 68);
+    bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bctx.fillRect(x, y, sz, sz);
   }
 
-  // Rubbered-in darker racing groove
+  // Subtle longitudinal paving seams & tar cracks
+  ctx.strokeStyle = 'rgba(14, 16, 22, 0.35)';
+  ctx.lineWidth = 2;
+  for (const sx of [w * 0.33, w * 0.67]) {
+    ctx.beginPath();
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(sx, h);
+    ctx.stroke();
+  }
+
+  // Rubbered-in darker racing grooves (left & right tire tracks)
   const groove = ctx.createLinearGradient(0, 0, w, 0);
   groove.addColorStop(0.0, 'rgba(0,0,0,0)');
-  groove.addColorStop(0.28, 'rgba(10,12,16,0.32)');
-  groove.addColorStop(0.5, 'rgba(10,12,16,0.12)');
-  groove.addColorStop(0.72, 'rgba(10,12,16,0.32)');
+  groove.addColorStop(0.22, 'rgba(10,12,16,0.36)');
+  groove.addColorStop(0.36, 'rgba(10,12,16,0.44)');
+  groove.addColorStop(0.50, 'rgba(10,12,16,0.10)');
+  groove.addColorStop(0.64, 'rgba(10,12,16,0.44)');
+  groove.addColorStop(0.78, 'rgba(10,12,16,0.36)');
   groove.addColorStop(1.0, 'rgba(0,0,0,0)');
   ctx.fillStyle = groove;
   ctx.fillRect(0, 0, w, h);
 
-  // Crisp FIA white track limit lines
-  ctx.fillStyle = '#eef2f8';
-  ctx.fillRect(10, 0, 12, h);
-  ctx.fillRect(w - 22, 0, 12, h);
+  // Subtle tire marble speckles near track edges
+  for (let i = 0; i < 2400; i++) {
+    const edge = Math.random() < 0.5 ? (36 + Math.random() * 75) : (w - 110 + Math.random() * 75);
+    const y = Math.random() * h;
+    ctx.fillStyle = 'rgba(12, 14, 18, 0.45)';
+    ctx.fillRect(edge, y, 3, 2);
+  }
+
+  // Crisp FIA white track limit lines + subtle worn edge
+  ctx.fillStyle = '#f0f4fa';
+  ctx.fillRect(16, 0, 22, h);
+  ctx.fillRect(w - 38, 0, 22, h);
+
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
+  const bumpMap = new THREE.CanvasTexture(cb);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
+function createRunoffTexture(isStreet = false) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  if (isStreet) {
+    // 摩納哥街道混凝土／瀝青緩衝區
+    ctx.fillStyle = '#3f4552';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 12000; i++) {
+      const v = 52 + Math.floor(Math.random() * 26);
+      ctx.fillStyle = `rgb(${v},${v + 3},${v + 8})`;
+      ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 6;
+    for (let y = 0; y < 512; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(512, y + 32);
+      ctx.stroke();
+    }
+  } else {
+    // FIA Grade 1 碎石緩衝區（Gravel Trap）＋草皮過渡帶
+    const grad = ctx.createLinearGradient(0, 0, 512, 0);
+    grad.addColorStop(0.0, '#b9aa8d');
+    grad.addColorStop(0.55, '#c4b496');
+    grad.addColorStop(1.0, '#3e5e29');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Raked gravel trap ripples & pebbles
+    for (let y = 0; y < 512; y += 14) {
+      ctx.fillStyle = 'rgba(90, 78, 56, 0.16)';
+      ctx.fillRect(0, y, 360, 4);
+    }
+    for (let i = 0; i < 18000; i++) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      ctx.fillStyle = x < 340
+        ? (Math.random() < 0.5 ? 'rgba(145,130,104,0.45)' : 'rgba(218,205,178,0.38)')
+        : 'rgba(42,74,26,0.42)';
+      ctx.fillRect(x, y, 3, 3);
+    }
+  }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
 
 function createCurbTexture(colors) {
   const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 256;
+  c.width = 128;
+  c.height = 512;
   const ctx = c.getContext('2d');
-  const stripeH = 256 / colors.length;
+  const stripeH = 512 / colors.length;
   colors.forEach((col, i) => {
     ctx.fillStyle = col;
-    ctx.fillRect(0, i * stripeH, 64, stripeH);
+    ctx.fillRect(0, i * stripeH, 128, stripeH);
   });
+  // Dark bevel border & rubber tire scuff marks on curbs
+  ctx.fillStyle = 'rgba(18, 20, 26, 0.35)';
+  ctx.fillRect(0, 0, 10, 512);
+  ctx.fillRect(118, 0, 10, 512);
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = 'rgba(15, 16, 20, 0.22)';
+    ctx.fillRect(14 + Math.random() * 100, Math.random() * 512, 6, 3);
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
 
 function createSponsorBarrierTexture(circuitId) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 128;
+  c.width = 1024;
+  c.height = 256;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#121a2d';
-  ctx.fillRect(0, 0, 512, 128);
-  ctx.fillStyle = '#dc0028';
-  ctx.fillRect(0, 0, 512, 18);
-  ctx.fillStyle = '#ffd100';
-  ctx.fillRect(0, 110, 512, 18);
+  // Metallic lower Armco rail + upper dark F1 sponsor board
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 1024, 256);
+  ctx.fillStyle = '#7c8594';
+  ctx.fillRect(0, 185, 1024, 71);
+  ctx.fillStyle = '#aeb6c4';
+  ctx.fillRect(0, 202, 1024, 16);
+  ctx.fillRect(0, 230, 1024, 12);
 
-  ctx.font = '900 34px Segoe UI, sans-serif';
+  // Racing accent stripes
+  ctx.fillStyle = '#dc0028';
+  ctx.fillRect(0, 0, 1024, 22);
+  ctx.fillStyle = '#ffd100';
+  ctx.fillRect(0, 168, 1024, 17);
+
+  // Vertical TecPro / panel seams
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  for (let x = 0; x < 1024; x += 256) {
+    ctx.fillRect(x, 0, 4, 256);
+  }
+
+  ctx.font = '900 52px Segoe UI, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
-  const label = circuitId === 'SUZUKA'
-    ? 'SUZUKA · ORACLE RED BULL'
+  const labels = circuitId === 'SUZUKA'
+    ? ['SUZUKA GP', 'ORACLE RED BULL']
     : circuitId === 'MONZA'
-      ? 'MONZA · PIRELLI F1'
-      : 'MONACO · TAG HEUER F1';
-  ctx.fillText(label, 256, 64);
+      ? ['MONZA F1', 'PIRELLI ZERO']
+      : ['MONACO GP', 'TAG HEUER'];
+  ctx.fillText(labels[0], 256, 98);
+  ctx.fillStyle = '#ffd100';
+  ctx.fillText(labels[1], 768, 98);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -451,7 +561,7 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
       sampleCount: 480,
       trackWidth: 14.5,
       curbWidth: 1.65,
-      barrierDist: 17.5
+      barrierDist: 14.5
     });
     curbColors = ['#dc0028', '#ffffff'];
   } else if (circuitId === 'MONZA') {
@@ -459,16 +569,16 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
       sampleCount: 460,
       trackWidth: 15.2,
       curbWidth: 1.7,
-      barrierDist: 19.0
+      barrierDist: 16.0
     });
     curbColors = ['#009246', '#ffffff', '#ce2b37']; // 義大利三色路緣石
   } else {
     isStreet = true;
     splineData = buildSplineData('Circuit de Monaco', getMonacoControlPoints(), {
       sampleCount: 440,
-      trackWidth: 12.6,
-      curbWidth: 1.25,
-      barrierDist: 14.6
+      trackWidth: 12.8,
+      curbWidth: 1.2,
+      barrierDist: 8.6
     });
     curbColors = ['#e51c23', '#ffffff'];
   }
@@ -478,7 +588,8 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
   const pts = splineData.points;
   const hw = splineData.trackWidth * 0.5;
   const cw = splineData.curbWidth;
-  const bd = splineData.barrierDist * 0.5;
+  // barrierDist 為「中心線到護欄」的真實距離（與 carPhysics.js 1:1 精確一致！）
+  const barrierOffset = splineData.barrierDist;
 
   // 1. Ground / Sea Base
   if (isStreet) {
@@ -497,7 +608,7 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
     root.add(sea);
 
     // 街道混凝土平台
-    const deckGeo = buildRibbonGeometry(pts, -(bd + 9), bd + 9, -0.18, 0.02);
+    const deckGeo = buildRibbonGeometry(pts, -(barrierOffset + 10), barrierOffset + 10, -0.18, 0.02);
     const deckMat = new THREE.MeshStandardMaterial({ color: 0x525866, roughness: 0.9 });
     const deck = new THREE.Mesh(deckGeo, deckMat);
     deck.receiveShadow = true;
@@ -519,48 +630,70 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
     root.add(ground);
   }
 
-  // 2. Asphalt Road Surface Ribbon
-  const roadTex = createRoadTexture(isStreet);
+  // 2. High-Res PBR Asphalt Road Surface Ribbon (with micro-grain BumpMap)
+  const { map: roadTex, bumpMap: roadBump } = createRoadTextures(isStreet);
   roadTex.anisotropy = maxAnisotropy;
+  roadBump.anisotropy = maxAnisotropy;
   const roadGeo = buildRibbonGeometry(pts, -hw, hw, 0.02, 0.055);
   const roadMat = new THREE.MeshStandardMaterial({
     map: roadTex,
+    bumpMap: roadBump,
+    bumpScale: 0.045,
     roughnessMap: asphaltRoughMap,
-    roughness: 0.82,
-    metalness: 0.08,
-    envMapIntensity: 1.15
+    roughness: 0.80,
+    metalness: 0.10,
+    envMapIntensity: 1.25
   });
   const roadMesh = new THREE.Mesh(roadGeo, roadMat);
   roadMesh.receiveShadow = true;
   root.add(roadMesh);
 
+  // 2b. FIA Gravel Trap / Runoff Apron Ribbon between Curb & Barrier
+  const runoffTex = createRunoffTexture(isStreet);
+  runoffTex.anisotropy = maxAnisotropy;
+  const runoffMat = new THREE.MeshStandardMaterial({
+    map: runoffTex,
+    roughness: isStreet ? 0.86 : 0.96,
+    metalness: 0.02
+  });
+  const leftRunoff = new THREE.Mesh(
+    buildRibbonGeometry(pts, -barrierOffset, -(hw + cw), -0.02, 0.05),
+    runoffMat
+  );
+  const rightRunoff = new THREE.Mesh(
+    buildRibbonGeometry(pts, hw + cw, barrierOffset, -0.02, 0.05),
+    runoffMat
+  );
+  leftRunoff.receiveShadow = true;
+  rightRunoff.receiveShadow = true;
+  root.add(leftRunoff, rightRunoff);
+
   // Under-deck bridge structure for Suzuka Overpass & elevated sections
-  const undersideGeo = buildRibbonGeometry(pts, -(hw + cw + 0.6), hw + cw + 0.6, -0.32, 0.03);
+  const undersideGeo = buildRibbonGeometry(pts, -(barrierOffset + 0.4), barrierOffset + 0.4, -0.32, 0.03);
   const undersideMat = new THREE.MeshStandardMaterial({ color: 0x3b404a, roughness: 0.85, side: THREE.DoubleSide });
   root.add(new THREE.Mesh(undersideGeo, undersideMat));
 
-  // 3. Left & Right FIA Curbs
+  // 3. Left & Right Weathered FIA Curbs
   const curbTex = createCurbTexture(curbColors);
   curbTex.anisotropy = maxAnisotropy;
-  const curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.72, metalness: 0.05 });
+  const curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.70, metalness: 0.06 });
   const leftCurb = new THREE.Mesh(buildRibbonGeometry(pts, -(hw + cw), -hw, 0.045, 0.14), curbMat);
   const rightCurb = new THREE.Mesh(buildRibbonGeometry(pts, hw, hw + cw, 0.045, 0.14), curbMat);
   leftCurb.receiveShadow = true;
   rightCurb.receiveShadow = true;
   root.add(leftCurb, rightCurb);
 
-  // 4. Armco Sponsor Barriers
+  // 4. Armco & TecPro Sponsor Barriers (aligned 1:1 with barrierDist!)
   const barrierTex = createSponsorBarrierTexture(circuitId);
   barrierTex.anisotropy = maxAnisotropy;
   const barrierMat = new THREE.MeshStandardMaterial({
     map: barrierTex,
-    roughness: 0.38,
-    metalness: 0.35,
+    roughness: 0.36,
+    metalness: 0.38,
     side: THREE.DoubleSide
   });
-  const barrierOffset = isStreet ? (hw + cw + 0.6) : bd;
-  const leftWall = new THREE.Mesh(buildWallGeometry(pts, -barrierOffset, 1.35, -0.05), barrierMat);
-  const rightWall = new THREE.Mesh(buildWallGeometry(pts, barrierOffset, 1.35, -0.05), barrierMat);
+  const leftWall = new THREE.Mesh(buildWallGeometry(pts, -barrierOffset, 1.55, -0.05), barrierMat);
+  const rightWall = new THREE.Mesh(buildWallGeometry(pts, barrierOffset, 1.55, -0.05), barrierMat);
   root.add(leftWall, rightWall);
 
   // 5. Start/Finish Checkered Line & F1 Gantry
@@ -590,6 +723,23 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
   chkLine.rotation.x = -Math.PI / 2;
   chkLine.position.y = 0.05;
   gantryGroup.add(chkLine);
+
+  // FIA Painted Starting Grid Boxes (5 staggered slots)
+  const gridMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+  for (let slot = 0; slot < 5; slot++) {
+    const gx = slot % 2 === 0 ? -2.4 : 2.4;
+    const gz = 10 + slot * 7.5;
+    const barFront = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.22), gridMat);
+    barFront.rotation.x = -Math.PI / 2;
+    barFront.position.set(gx, 0.045, gz);
+    const barL = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.2), gridMat);
+    barL.rotation.x = -Math.PI / 2;
+    barL.position.set(gx - 1.06, 0.045, gz + 1.1);
+    const barR = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.2), gridMat);
+    barR.rotation.x = -Math.PI / 2;
+    barR.position.set(gx + 1.06, 0.045, gz + 1.1);
+    gantryGroup.add(barFront, barL, barR);
+  }
 
   // Gantry arch
   const gantryMat = new THREE.MeshStandardMaterial({ color: 0x10182a, metalness: 0.6, roughness: 0.3 });
@@ -726,7 +876,7 @@ export function buildProceduralCircuit(circuitId, { fineGrassTex, asphaltRoughMa
       const p = pts[i];
       if (p.y > 4.0) continue; // 避開立交橋
       const side = placed % 2 === 0 ? 1 : -1;
-      const dist = bd + 10 + (placed * 13 % 28);
+      const dist = barrierOffset + 10 + (placed * 13 % 28);
       const tx = p.x + p.rx * side * dist;
       const tz = p.z + p.rz * side * dist;
       const sc = 0.85 + (placed % 5) * 0.16;

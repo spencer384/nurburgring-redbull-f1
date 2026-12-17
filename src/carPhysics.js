@@ -279,30 +279,38 @@ export class CarPhysics {
     const targetSlopePitch = Math.asin(Math.max(-0.25, Math.min(0.25, postInfo.sample.ty * forwardDotTrack)));
     this.trackSlopePitch += (targetSlopePitch - this.trackSlopePitch) * Math.min(1, dt * 8.0);
 
-    // Barrier collision clamp & deflection (never pins car to wall)
-    const maxLat = this.track.barrierDist - 1.45;
+    // Barrier collision clamp & smooth wall-slide deflection (exact 1:1 visual barrier match, no wall-sticking)
+    this.wallHitIntensity = 0;
+    const maxLat = Math.max(this.track.halfWidth + 0.6, this.track.barrierDist - 1.15);
     if (Math.abs(postInfo.lateral) > maxLat) {
       const sign = Math.sign(postInfo.lateral);
-      this.position.x = postInfo.sample.x + postInfo.sample.rx * (sign * (maxLat - 0.08));
-      this.position.z = postInfo.sample.z + postInfo.sample.rz * (sign * (maxLat - 0.08));
+      this.position.x = postInfo.sample.x + postInfo.sample.rx * (sign * (maxLat - 0.04));
+      this.position.z = postInfo.sample.z + postInfo.sample.rz * (sign * (maxLat - 0.04));
 
-      // Cancel outward velocity component along barrier normal
+      // Cancel outward velocity component along barrier normal with smooth slide friction
       const vOut = (this.vx * postInfo.sample.rx + this.vz * postInfo.sample.rz) * sign;
       if (vOut > 0) {
-        this.vx -= postInfo.sample.rx * sign * vOut * 1.25;
-        this.vz -= postInfo.sample.rz * sign * vOut * 1.25;
-        this.vx *= 0.84;
-        this.vz *= 0.84;
+        this.wallHitIntensity = Math.min(1.0, vOut / 18.0);
+        this.vx -= postInfo.sample.rx * sign * vOut * 1.12;
+        this.vz -= postInfo.sample.rz * sign * vOut * 1.12;
+        const scrapeFriction = Math.max(0.76, 0.92 - this.wallHitIntensity * 0.14);
+        this.vx *= scrapeFriction;
+        this.vz *= scrapeFriction;
         this.speed = this.vx * nfx + this.vz * nfz;
+        this.lateralSpeed *= 0.25;
+        this.yawRate *= 0.35;
       }
 
-      const headingOutward = (nfx * postInfo.sample.rx + nfz * postInfo.sample.rz) * sign;
-      if (headingOutward > 0.05) {
-        const trackHeading = Math.atan2(-postInfo.sample.tx, -postInfo.sample.tz);
-        let diff = trackHeading - this.heading;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        this.heading += diff * 0.30;
+      // Gently align car along wall tangent only when moving forward
+      if (this.speed > 2.0) {
+        const headingOutward = (nfx * postInfo.sample.rx + nfz * postInfo.sample.rz) * sign;
+        if (headingOutward > 0.04) {
+          const trackHeading = Math.atan2(-postInfo.sample.tx, -postInfo.sample.tz);
+          let diff = trackHeading - this.heading;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          this.heading += diff * 0.18;
+        }
       }
     }
 

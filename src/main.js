@@ -379,6 +379,7 @@ function syncLobbyUI() {
 function openLobby(canResume = false) {
   isLobbyOpen = true;
   syncLobbyUI();
+  lobbyOverlay?.classList.toggle('is-main-menu', !canResume);
   btnResumeRace?.classList.toggle('hidden', !canResume);
   lobbyOverlay?.classList.remove('hidden');
 }
@@ -746,6 +747,10 @@ function animate(now) {
   };
 
   playerCar.update(dt, playerInput, raceStarted);
+  if (raceStarted && playerCar.wallHitIntensity > 0.14) {
+    audio.playCollisionThud(playerCar.wallHitIntensity * 0.65);
+    camShake = Math.max(camShake, Math.min(0.24, playerCar.wallHitIntensity * 0.22));
+  }
 
   if (selectedMode !== 'TT') {
     for (const ctrl of aiControllers) {

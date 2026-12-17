@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nürburgring GP — Red Bull F1 Racing</title>
-  <script type="module" crossorigin src="./assets/index-BFpRhgg2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-d0-hI4lk.css">
+  <script type="module" crossorigin src="./assets/index-NolhthmT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DG5mxzRV.css">
 </head>
 <body>
   <div id="canvas-container"></div>
@@ -21,75 +21,98 @@
     </div>
   </div>
 
-  <!-- Commercial Pre-Race Lobby & Graphics Settings Overlay -->
-  <div id="lobby-overlay" class="hidden">
-    <div class="lobby-card">
-      <div class="lobby-header">
-        <div>
-          <div class="rb-badge">ORACLE RED BULL RACING · EDITION</div>
-          <h1 id="lobby-title">NÜRBURGRING GP</h1>
-          <p id="lobby-subtitle" class="lobby-sub">德國艾菲爾山經典大獎賽賽道 · 5.148 KM</p>
-        </div>
-        <div class="record-box">
-          <span>本賽道最佳紀錄</span>
-          <strong id="lobby-record">--:--.---</strong>
-        </div>
-      </div>
+  <!-- Commercial Main Menu / Pre-Race Paddock Overlay -->
+  <div id="lobby-overlay" class="hidden is-main-menu">
+    <div class="hero-bg-layer">
+      <img src="./images/hero-f1.jpg" alt="Formula 1 World Championship" class="hero-bg-img" />
+      <div class="hero-vignette"></div>
+    </div>
 
-      <div class="lobby-grid">
-        <div class="lobby-section lobby-section-full">
-          <div class="lobby-label">世界知名賽道 CIRCUIT <span id="circuit-hint" class="quality-hint"></span></div>
-          <div class="seg-group" id="circuit-group">
-            <button type="button" class="seg-btn active" data-circuit="NURBURGRING">🇩🇪 鈕柏林 GP</button>
-            <button type="button" class="seg-btn" data-circuit="SUZUKA">🇯🇵 日本鈴鹿</button>
-            <button type="button" class="seg-btn" data-circuit="MONZA">🇮🇹 義大利蒙札</button>
-            <button type="button" class="seg-btn" data-circuit="MONACO">🇲🇨 摩納哥街道</button>
+    <div class="lobby-shell">
+      <!-- Left: AAA Key Art Hero Title & Track Showcase -->
+      <div class="hero-brand-col">
+        <div class="rb-badge">ORACLE RED BULL RACING · WORLD EDITION</div>
+        <h1 class="hero-game-title">APEX <span>FORMULA</span></h1>
+        <p class="hero-tagline">商業級 3D F1 世界大獎賽 · 真實空氣動力物理與多賽道極速對決</p>
+
+        <div class="hero-circuit-card">
+          <div class="hero-circuit-top">
+            <div>
+              <div class="hero-kicker">SELECTED CIRCUIT</div>
+              <h2 id="lobby-title">NÜRBURGRING GP</h2>
+              <p id="lobby-subtitle" class="lobby-sub">德國艾菲爾山經典大獎賽賽道 · 5.148 KM</p>
+            </div>
+            <div class="record-box">
+              <span>本賽道最佳紀錄</span>
+              <strong id="lobby-record">--:--.---</strong>
+            </div>
           </div>
-        </div>
-
-        <div class="lobby-section">
-          <div class="lobby-label">賽事模式 RACE MODE</div>
-          <div class="seg-group" id="mode-group">
-            <button type="button" class="seg-btn active" data-mode="GP3">大獎賽 3圈</button>
-            <button type="button" class="seg-btn" data-mode="GP5">大獎賽 5圈</button>
-            <button type="button" class="seg-btn" data-mode="TT">計時賽</button>
-          </div>
-        </div>
-
-        <div class="lobby-section">
-          <div class="lobby-label">賽道光影 ATMOSPHERE</div>
-          <div class="seg-group" id="atmo-group">
-            <button type="button" class="seg-btn active" data-atmo="AFTERNOON">☀️ 午後晴空</button>
-            <button type="button" class="seg-btn" data-atmo="SUNSET">🌅 黃金日落</button>
-            <button type="button" class="seg-btn" data-atmo="OVERCAST">☁️ 歐陸陰雲</button>
-          </div>
-        </div>
-
-        <div class="lobby-section lobby-section-full">
-          <div class="lobby-label">AI 對手能力 AI SKILL <span id="diff-hint" class="quality-hint"></span></div>
-          <div class="seg-group" id="diff-group">
-            <button type="button" class="seg-btn" data-diff="TODDLER">🚲 幼稚園滑步車</button>
-            <button type="button" class="seg-btn" data-diff="AMATEUR">🚗 駕訓班新手</button>
-            <button type="button" class="seg-btn active" data-diff="PRO">🏁 F2 職業</button>
-            <button type="button" class="seg-btn" data-diff="F1_ACE">🏆 F1 名將</button>
-            <button type="button" class="seg-btn seg-boss" data-diff="VERSTAPPEN">👑 維斯塔潘 BOSS</button>
-          </div>
-        </div>
-
-        <div class="lobby-section lobby-section-full">
-          <div class="lobby-label">畫質設定 GRAPHICS QUALITY <span id="quality-hint" class="quality-hint"></span></div>
-          <div class="seg-group" id="quality-group">
-            <button type="button" class="seg-btn" data-quality="LOW">省電 LOW</button>
-            <button type="button" class="seg-btn" data-quality="MEDIUM">流暢 MED</button>
-            <button type="button" class="seg-btn active" data-quality="HIGH">高畫質 HIGH</button>
-            <button type="button" class="seg-btn" data-quality="ULTRA">極致 ULTRA</button>
+          <div class="hero-badges">
+            <span>🏎️ 4 大世界名賽道</span>
+            <span>👑 滑步車～維斯塔潘 AI</span>
+            <span>📱 手機陀螺儀＋方向鍵</span>
+            <span>⚙️ 4 檔畫質即時切換</span>
           </div>
         </div>
       </div>
 
-      <div class="lobby-actions">
-        <button id="btn-resume-race" class="btn-secondary hidden" type="button">返回比賽 (RESUME)</button>
-        <button id="btn-start-race" class="btn-primary" type="button">🏁 開始起跑 (START RACE)</button>
+      <!-- Right: Race Configuration & Graphics Settings Panel -->
+      <div class="lobby-card">
+        <div class="lobby-grid">
+          <div class="lobby-section lobby-section-full">
+            <div class="lobby-label">世界知名賽道 CIRCUIT <span id="circuit-hint" class="quality-hint"></span></div>
+            <div class="seg-group" id="circuit-group">
+              <button type="button" class="seg-btn active" data-circuit="NURBURGRING">🇩🇪 鈕柏林 GP</button>
+              <button type="button" class="seg-btn" data-circuit="SUZUKA">🇯🇵 日本鈴鹿</button>
+              <button type="button" class="seg-btn" data-circuit="MONZA">🇮🇹 義大利蒙札</button>
+              <button type="button" class="seg-btn" data-circuit="MONACO">🇲🇨 摩納哥街道</button>
+            </div>
+          </div>
+
+          <div class="lobby-section">
+            <div class="lobby-label">賽事模式 RACE MODE</div>
+            <div class="seg-group" id="mode-group">
+              <button type="button" class="seg-btn active" data-mode="GP3">大獎賽 3圈</button>
+              <button type="button" class="seg-btn" data-mode="GP5">大獎賽 5圈</button>
+              <button type="button" class="seg-btn" data-mode="TT">計時賽</button>
+            </div>
+          </div>
+
+          <div class="lobby-section">
+            <div class="lobby-label">賽道光影 ATMOSPHERE</div>
+            <div class="seg-group" id="atmo-group">
+              <button type="button" class="seg-btn active" data-atmo="AFTERNOON">☀️ 午後晴空</button>
+              <button type="button" class="seg-btn" data-atmo="SUNSET">🌅 黃金日落</button>
+              <button type="button" class="seg-btn" data-atmo="OVERCAST">☁️ 歐陸陰雲</button>
+            </div>
+          </div>
+
+          <div class="lobby-section lobby-section-full">
+            <div class="lobby-label">AI 對手能力 AI SKILL <span id="diff-hint" class="quality-hint"></span></div>
+            <div class="seg-group" id="diff-group">
+              <button type="button" class="seg-btn" data-diff="TODDLER">🚲 幼稚園滑步車</button>
+              <button type="button" class="seg-btn" data-diff="AMATEUR">🚗 駕訓班新手</button>
+              <button type="button" class="seg-btn active" data-diff="PRO">🏁 F2 職業</button>
+              <button type="button" class="seg-btn" data-diff="F1_ACE">🏆 F1 名將</button>
+              <button type="button" class="seg-btn seg-boss" data-diff="VERSTAPPEN">👑 維斯塔潘 BOSS</button>
+            </div>
+          </div>
+
+          <div class="lobby-section lobby-section-full">
+            <div class="lobby-label">畫質設定 GRAPHICS QUALITY <span id="quality-hint" class="quality-hint"></span></div>
+            <div class="seg-group" id="quality-group">
+              <button type="button" class="seg-btn" data-quality="LOW">省電 LOW</button>
+              <button type="button" class="seg-btn" data-quality="MEDIUM">流暢 MED</button>
+              <button type="button" class="seg-btn active" data-quality="HIGH">高畫質 HIGH</button>
+              <button type="button" class="seg-btn" data-quality="ULTRA">極致 ULTRA</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btn-resume-race" class="btn-secondary hidden" type="button">返回比賽 (RESUME)</button>
+          <button id="btn-start-race" class="btn-primary" type="button">🏁 立即出賽 (START GRAND PRIX)</button>
+        </div>
       </div>
     </div>
   </div>

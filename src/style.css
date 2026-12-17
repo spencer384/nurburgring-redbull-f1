@@ -642,44 +642,155 @@ html, body {
   white-space: nowrap;
 }
 
-/* Commercial Pre-Race Lobby & Graphics Settings Overlay */
+/* Commercial Main Menu & Pre-Race Paddock Overlay */
 #lobby-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 25%, rgba(15, 28, 62, 0.86), rgba(6, 10, 22, 0.92));
+  background: rgba(6, 10, 22, 0.82);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 80;
-  padding: 14px;
+  padding: 20px;
   overflow-y: auto;
 }
 
-.lobby-card {
-  width: min(680px, 100%);
-  background: rgba(11, 18, 36, 0.94);
-  border: 1px solid rgba(255, 209, 0, 0.35);
-  border-radius: 16px;
-  padding: 22px 26px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+.hero-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.lobby-header {
+#lobby-overlay:not(.is-main-menu) .hero-bg-layer {
+  opacity: 0.16;
+}
+
+.hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  transform: scale(1.04);
+  animation: heroKenBurns 22s ease-in-out infinite alternate;
+}
+
+@keyframes heroKenBurns {
+  from { transform: scale(1.02) translate(0, 0); }
+  to   { transform: scale(1.10) translate(-1.5%, -1%); }
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(6, 11, 26, 0.90) 0%, rgba(8, 14, 30, 0.64) 48%, rgba(6, 10, 22, 0.84) 100%),
+    linear-gradient(180deg, rgba(6, 10, 22, 0.35) 0%, rgba(6, 10, 22, 0.78) 100%);
+}
+
+.lobby-shell {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.hero-brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hero-game-title {
+  font-size: clamp(38px, 5.2vw, 62px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 3px;
+  line-height: 0.98;
+  color: #ffffff;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.75);
+}
+
+.hero-game-title span {
+  background: linear-gradient(90deg, #ff1744, #ffd100);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-tagline {
+  font-size: 14px;
+  color: #c5d4ef;
+  line-height: 1.5;
+  max-width: 440px;
+}
+
+.hero-circuit-card {
+  width: 100%;
+  margin-top: 8px;
+  background: rgba(10, 17, 34, 0.76);
+  border: 1px solid rgba(255, 209, 0, 0.35);
+  border-left: 4px solid #dc0028;
+  border-radius: 14px;
+  padding: 16px 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+}
+
+.hero-circuit-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.lobby-header h1 {
-  font-size: 26px;
+.hero-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffd100;
+  margin-bottom: 3px;
+}
+
+.hero-circuit-card h2 {
+  font-size: 22px;
   font-weight: 900;
-  letter-spacing: 2.5px;
+  letter-spacing: 1.5px;
   margin-bottom: 4px;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hero-badges span {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #dce7fa;
+}
+
+.lobby-card {
+  width: 100%;
+  background: rgba(9, 15, 32, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 3px solid #ffd100;
+  border-radius: 16px;
+  padding: 20px 22px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
 }
 
 .lobby-sub {
@@ -829,17 +940,36 @@ html, body {
     display: none !important;
   }
 
+  .lobby-shell {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-self: flex-start;
+  }
+
+  .hero-game-title {
+    font-size: 32px;
+  }
+
+  .hero-tagline {
+    display: none;
+  }
+
+  .hero-circuit-card {
+    padding: 12px 14px;
+    margin-top: 2px;
+  }
+
+  .hero-badges {
+    display: none;
+  }
+
   .lobby-grid {
     grid-template-columns: 1fr;
     gap: 10px;
   }
 
   .lobby-card {
-    padding: 16px;
-  }
-
-  .lobby-header h1 {
-    font-size: 20px;
+    padding: 14px;
   }
 
   .corner-advisory {
