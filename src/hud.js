@@ -11,6 +11,7 @@ export class GameHUD {
   constructor(track) {
     this.track = track;
     this.elStandings = document.getElementById('standings-list');
+    this.elTrackTitle = document.getElementById('hud-track-title');
     this.elLapCounter = document.getElementById('lap-counter');
     this.elTimeCurrent = document.getElementById('time-current');
     this.elTimeBest = document.getElementById('time-best');
@@ -63,6 +64,16 @@ export class GameHUD {
     this._lastSurface = '';
     this._lastCam = '';
     this._frameCount = 0;
+  }
+
+  setTrack(newTrack, shortName) {
+    this.track = newTrack;
+    this.computeMinimapBounds();
+    this.prerenderMinimapTrack();
+    if (this.elTrackTitle && shortName) {
+      this.elTrackTitle.textContent = shortName;
+    }
+    this._lastStandingsKey = '';
   }
 
   prerenderTachoDial() {

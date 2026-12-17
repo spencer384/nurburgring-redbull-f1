@@ -10,11 +10,14 @@ export class MobileController {
     this.rawTilt = 0;
     this.centerOffset = 0;
     this.needsCalibrate = false;
+    this._pendingAutoGyro = false;
+    this._statusTimer = null;
 
     this.touchThrottle = 0;
     this.touchBrake = 0;
     this.touchDrs = false;
-    this.touchSteerBtn = 0; // Optional fallback if device lacks gyro
+    this.touchLeft = false;
+    this.touchRight = false;
 
     this.onSwitchCam = onSwitchCam;
     this.onReset = onReset;
@@ -25,6 +28,8 @@ export class MobileController {
     this.btnGas = document.getElementById('btn-gas');
     this.btnBrake = document.getElementById('btn-brake');
     this.btnDrs = document.getElementById('btn-drs-touch');
+    this.btnSteerLeft = document.getElementById('btn-steer-left');
+    this.btnSteerRight = document.getElementById('btn-steer-right');
     this.btnCam = document.getElementById('btn-cam-touch');
     this.btnReset = document.getElementById('btn-reset-touch');
     this.elGyroStatus = document.getElementById('gyro-status');
@@ -37,6 +42,11 @@ export class MobileController {
     }
 
     this.bindUI();
+
+    // 手機／觸控裝置預設自動開啟陀螺儀控制
+    if (this.isTouchDevice) {
+      this.initDefaultGyro();
+    }
   }
 
   bindUI() {
@@ -61,6 +71,8 @@ export class MobileController {
     bindHold(this.btnGas, () => { this.touchThrottle = 1; }, () => { this.touchThrottle = 0; });
     bindHold(this.btnBrake, () => { this.touchBrake = 1; }, () => { this.touchBrake = 0; });
     bindHold(this.btnDrs, () => { this.touchDrs = true; }, () => { this.touchDrs = false; });
+    bindHold(this.btnSteerLeft, () => { this.touchLeft = true; }, () => { this.touchLeft = false; });
+    bindHold(this.btnSteerRight, () => { this.touchRight = true; }, () => { this.touchRight = false; });
 
     this.btnCam?.addEventListener('click', (e) => {
       e.preventDefault();
@@ -73,12 +85,22 @@ export class MobileController {
     this.btnCal?.addEventListener('click', (e) => {
       e.preventDefault();
       this.centerOffset = this.rawTilt;
-      this.setStatus('已校正中心');
+      this.showToast('已校正中心');
     });
     this.btnGyro?.addEventListener('click', async (e) => {
       e.preventDefault();
+      this._pendingAutoGyro = false;
       await this.toggleGyro();
     });
+
+    // 螢幕旋轉時自動重新校正陀螺儀中心點
+    const onOrientationChange = () => {
+      if (this.gyroEnabled) {
+        this.needsCalibrate = true;
+      }
+    };
+    window.addEventListener('orientationchange', onOrientationChange);
+    window.screen?.orientation?.addEventListener?.('change', onOrientationChange);
 
     // Also allow desktop/tablet users to toggle mobile UI button if present
     const toggleMobileBtn = document.getElementById('btn-mobile-toggle');
@@ -87,23 +109,61 @@ export class MobileController {
     });
   }
 
-  setStatus(msg) {
-    if (this.elGyroStatus) this.elGyroStatus.textContent = msg;
-  }
-
-  async toggleGyro() {
-    if (this.gyroEnabled) {
-      this.gyroEnabled = false;
-      this.gyroSteer = 0;
-      window.removeEventListener('deviceorientation', this._onOrientation);
-      this.btnGyro?.classList.remove('active');
-      this.setStatus('陀螺儀: 關');
+  initDefaultGyro() {
+    if (typeof window.DeviceOrientationEvent === 'undefined') {
+      this.updateGyroButton('📱 無陀螺儀', false);
       return;
     }
 
-    if (typeof window.DeviceOrientationEvent === 'undefined') {
-      this.setStatus('裝置不支援陀螺儀');
+    // iOS 13+ 必須由使用者手勢觸發 requestPermission，於首次觸控螢幕時自動啟用
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      this._pendingAutoGyro = true;
+      this.updateGyroButton('📱 點擊開陀螺', false);
+      const triggerOnce = async () => {
+        if (!this._pendingAutoGyro || this.gyroEnabled) return;
+        this._pendingAutoGyro = false;
+        await this.enableGyro();
+      };
+      window.addEventListener('pointerdown', triggerOnce, { once: true, passive: true });
       return;
+    }
+
+    // Android Chrome 等瀏覽器直接預設啟用陀螺儀
+    this.enableGyro();
+  }
+
+  updateGyroButton(label, active) {
+    if (!this.btnGyro) return;
+    this.btnGyro.textContent = label;
+    this.btnGyro.classList.toggle('active', Boolean(active));
+  }
+
+  showToast(msg) {
+    if (!this.elGyroStatus) return;
+    this.elGyroStatus.textContent = msg;
+    this.elGyroStatus.classList.remove('hidden');
+    clearTimeout(this._statusTimer);
+    this._statusTimer = setTimeout(() => {
+      this.elGyroStatus?.classList.add('hidden');
+    }, 2000);
+  }
+
+  disableGyro() {
+    this.gyroEnabled = false;
+    this.gyroSteer = 0;
+    if (this._onOrientation) {
+      window.removeEventListener('deviceorientation', this._onOrientation, true);
+    }
+    this.updateGyroButton('📱 陀螺:關', false);
+  }
+
+  async enableGyro() {
+    if (this.gyroEnabled) return true;
+
+    if (typeof window.DeviceOrientationEvent === 'undefined') {
+      this.updateGyroButton('📱 無陀螺儀', false);
+      this.showToast('裝置不支援陀螺儀');
+      return false;
     }
 
     // iOS 13+ requires explicit user-gesture permission prompt
@@ -111,12 +171,14 @@ export class MobileController {
       try {
         const res = await DeviceOrientationEvent.requestPermission();
         if (res !== 'granted') {
-          this.setStatus('未授權陀螺儀');
-          return;
+          this.updateGyroButton('📱 陀螺:關', false);
+          this.showToast('未授權陀螺儀');
+          return false;
         }
       } catch (err) {
-        this.setStatus('需要 HTTPS 才能授權');
-        return;
+        this.updateGyroButton('📱 陀螺:關', false);
+        this.showToast('需要 HTTPS 才能授權');
+        return false;
       }
     }
 
@@ -124,8 +186,16 @@ export class MobileController {
     this.gyroEnabled = true;
     this._onOrientation = (ev) => this.handleOrientation(ev);
     window.addEventListener('deviceorientation', this._onOrientation, true);
-    this.btnGyro?.classList.add('active');
-    this.setStatus('陀螺儀: 開');
+    this.updateGyroButton('📱 陀螺:開', true);
+    return true;
+  }
+
+  async toggleGyro() {
+    if (this.gyroEnabled) {
+      this.disableGyro();
+      return;
+    }
+    await this.enableGyro();
   }
 
   handleOrientation(ev) {
@@ -171,10 +241,13 @@ export class MobileController {
   }
 
   getInput() {
+    // 螢幕方向鍵優先覆寫轉向（+1 左轉、-1 右轉），放開後自動回歸陀螺儀控制
+    const btnSteer = (this.touchLeft ? 1 : 0) - (this.touchRight ? 1 : 0);
+    const steer = btnSteer !== 0 ? btnSteer : (this.gyroEnabled ? this.gyroSteer : 0);
     return {
       throttle: this.touchThrottle,
       brake: this.touchBrake,
-      steer: this.gyroEnabled ? this.gyroSteer : this.touchSteerBtn,
+      steer,
       drs: this.touchDrs
     };
   }

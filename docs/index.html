@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nürburgring GP — Red Bull F1 Racing</title>
-  <script type="module" crossorigin src="./assets/index-BlTosgNt.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CmcXnFGS.css">
+  <script type="module" crossorigin src="./assets/index-qdVgHOrV.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-d0-hI4lk.css">
 </head>
 <body>
   <div id="canvas-container"></div>
+  <canvas id="speed-lines-canvas"></canvas>
 
   <!-- Loading Overlay -->
   <div id="loading-screen">
@@ -17,6 +18,79 @@
       <h1>NÜRBURGRING GP</h1>
       <p id="loading-status">載入紅牛 F1 與鈕柏林賽道模型中...</p>
       <div class="loading-bar"><div id="loading-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- Commercial Pre-Race Lobby & Graphics Settings Overlay -->
+  <div id="lobby-overlay" class="hidden">
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <div>
+          <div class="rb-badge">ORACLE RED BULL RACING · EDITION</div>
+          <h1 id="lobby-title">NÜRBURGRING GP</h1>
+          <p id="lobby-subtitle" class="lobby-sub">德國艾菲爾山經典大獎賽賽道 · 5.148 KM</p>
+        </div>
+        <div class="record-box">
+          <span>本賽道最佳紀錄</span>
+          <strong id="lobby-record">--:--.---</strong>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="lobby-section lobby-section-full">
+          <div class="lobby-label">世界知名賽道 CIRCUIT <span id="circuit-hint" class="quality-hint"></span></div>
+          <div class="seg-group" id="circuit-group">
+            <button type="button" class="seg-btn active" data-circuit="NURBURGRING">🇩🇪 鈕柏林 GP</button>
+            <button type="button" class="seg-btn" data-circuit="SUZUKA">🇯🇵 日本鈴鹿</button>
+            <button type="button" class="seg-btn" data-circuit="MONZA">🇮🇹 義大利蒙札</button>
+            <button type="button" class="seg-btn" data-circuit="MONACO">🇲🇨 摩納哥街道</button>
+          </div>
+        </div>
+
+        <div class="lobby-section">
+          <div class="lobby-label">賽事模式 RACE MODE</div>
+          <div class="seg-group" id="mode-group">
+            <button type="button" class="seg-btn active" data-mode="GP3">大獎賽 3圈</button>
+            <button type="button" class="seg-btn" data-mode="GP5">大獎賽 5圈</button>
+            <button type="button" class="seg-btn" data-mode="TT">計時賽</button>
+          </div>
+        </div>
+
+        <div class="lobby-section">
+          <div class="lobby-label">賽道光影 ATMOSPHERE</div>
+          <div class="seg-group" id="atmo-group">
+            <button type="button" class="seg-btn active" data-atmo="AFTERNOON">☀️ 午後晴空</button>
+            <button type="button" class="seg-btn" data-atmo="SUNSET">🌅 黃金日落</button>
+            <button type="button" class="seg-btn" data-atmo="OVERCAST">☁️ 歐陸陰雲</button>
+          </div>
+        </div>
+
+        <div class="lobby-section lobby-section-full">
+          <div class="lobby-label">AI 對手能力 AI SKILL <span id="diff-hint" class="quality-hint"></span></div>
+          <div class="seg-group" id="diff-group">
+            <button type="button" class="seg-btn" data-diff="TODDLER">🚲 幼稚園滑步車</button>
+            <button type="button" class="seg-btn" data-diff="AMATEUR">🚗 駕訓班新手</button>
+            <button type="button" class="seg-btn active" data-diff="PRO">🏁 F2 職業</button>
+            <button type="button" class="seg-btn" data-diff="F1_ACE">🏆 F1 名將</button>
+            <button type="button" class="seg-btn seg-boss" data-diff="VERSTAPPEN">👑 維斯塔潘 BOSS</button>
+          </div>
+        </div>
+
+        <div class="lobby-section lobby-section-full">
+          <div class="lobby-label">畫質設定 GRAPHICS QUALITY <span id="quality-hint" class="quality-hint"></span></div>
+          <div class="seg-group" id="quality-group">
+            <button type="button" class="seg-btn" data-quality="LOW">省電 LOW</button>
+            <button type="button" class="seg-btn" data-quality="MEDIUM">流暢 MED</button>
+            <button type="button" class="seg-btn active" data-quality="HIGH">高畫質 HIGH</button>
+            <button type="button" class="seg-btn" data-quality="ULTRA">極致 ULTRA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-resume-race" class="btn-secondary hidden" type="button">返回比賽 (RESUME)</button>
+        <button id="btn-start-race" class="btn-primary" type="button">🏁 開始起跑 (START RACE)</button>
+      </div>
     </div>
   </div>
 
@@ -38,35 +112,50 @@
     <div class="hud-panel leaderboard">
       <div class="panel-header">
         <span class="f1-tag">F1</span>
-        <span>NÜRBURGRING GP</span>
+        <span id="hud-track-title">NÜRBURGRING GP</span>
         <span id="lap-counter">LAP 1/3</span>
       </div>
       <div id="standings-list"></div>
     </div>
 
-    <!-- Top Right: Lap Timers & Camera -->
+    <!-- Top Right: Lap Timers, FPS & Settings -->
     <div class="hud-panel telemetry-top">
       <div class="time-row"><span>CURRENT</span><strong id="time-current">00:00.000</strong></div>
       <div class="time-row"><span>BEST LAP</span><strong id="time-best">--:--.---</strong></div>
       <div class="time-row"><span>SECTOR</span><strong id="sector-label">S1</strong></div>
       <div class="cam-row"><span>CAMERA [C]</span><strong id="cam-label">CHASE</strong></div>
-      <button id="btn-mobile-toggle" class="mini-btn" type="button">📱 陀螺儀/觸控面板</button>
+      <div class="time-row fps-row"><span>PERF</span><strong id="fps-badge">60 FPS · HIGH</strong></div>
+      <div class="top-btn-row">
+        <button id="btn-settings-open" class="mini-btn" type="button">⚙️ 畫質/設定</button>
+        <button id="btn-mobile-toggle" class="mini-btn" type="button">📱 觸控</button>
+      </div>
     </div>
+
+    <!-- Corner Advisory & Broadcast Purple Lap Banner -->
+    <div id="corner-advisory" class="corner-advisory hidden"></div>
+    <div id="purple-lap-banner" class="purple-lap-banner hidden">🟣 PURPLE LAP · NEW TRACK RECORD!</div>
 
     <!-- Mobile Gyroscope & Touch Pedals Overlay -->
     <div id="mobile-controls" class="hidden">
       <div class="mobile-top-bar">
-        <button id="btn-gyro" class="m-pill" type="button">📱 開啟陀螺儀</button>
-        <button id="btn-calibrate" class="m-pill" type="button">🎯 校正</button>
-        <button id="btn-cam-touch" class="m-pill" type="button">📷 視角</button>
-        <button id="btn-reset-touch" class="m-pill" type="button">↺ 重置</button>
-        <span id="gyro-status" class="gyro-status">陀螺儀: 關</span>
+        <button id="btn-gyro" class="m-pill" type="button">📱 陀螺:關</button>
+        <button id="btn-calibrate" class="m-pill" type="button" title="校正中心">🎯 校正</button>
+        <button id="btn-cam-touch" class="m-pill" type="button" title="切換視角">📷 視角</button>
+        <button id="btn-reset-touch" class="m-pill" type="button" title="重置賽車">↺ 重置</button>
+        <button id="btn-settings-mobile" class="m-pill" type="button" title="畫質與設定">⚙️</button>
+        <span id="gyro-status" class="gyro-status hidden">陀螺儀: 關</span>
       </div>
       <div class="mobile-pedals">
-        <button id="btn-brake" class="pedal pedal-brake" type="button">BRAKE<br><small>煞車/倒車</small></button>
-        <div class="pedal-right-col">
+        <div class="steer-pad">
+          <button id="btn-steer-left" class="steer-btn" type="button" aria-label="左轉">◀</button>
+          <button id="btn-steer-right" class="steer-btn" type="button" aria-label="右轉">▶</button>
+        </div>
+        <div class="pedal-right-group">
           <button id="btn-drs-touch" class="pedal-drs" type="button">DRS</button>
-          <button id="btn-gas" class="pedal pedal-gas" type="button">GAS<br><small>油門</small></button>
+          <div class="pedal-pair">
+            <button id="btn-brake" class="pedal pedal-brake" type="button">BRAKE<br><small>煞車</small></button>
+            <button id="btn-gas" class="pedal pedal-gas" type="button">GAS<br><small>油門</small></button>
+          </div>
         </div>
       </div>
     </div>

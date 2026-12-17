@@ -47,6 +47,7 @@ export class CarPhysics {
     this.drsBonus = 10.5;                         // +38 km/h DRS boost
     this.engineForce = options.engineForce || 27500; // N (high low-end hybrid torque)
     this.brakeForce = 44000;                      // N (~5.5G F1 carbon braking with aero)
+    this.perfMult = options.perfMult || 1.0;      // AI difficulty scaling (1.0 for player)
     this.maxSteer = 0.46;                         // rad (~26 deg front wheel lock)
     this.wheelRadius = 0.355;
 
@@ -173,16 +174,17 @@ export class CarPhysics {
 
     // 3. Longitudinal Forces (Engine Torque Curve + Carbon Brakes + Friction Circle)
     let longAccel = 0;
-    const topSpeed = (this.surface === 'GRASS' ? this.maxSpeed * 0.62 : this.maxSpeed) + (this.drsActive ? this.drsBonus : 0);
+    const effMaxSpeed = this.maxSpeed * this.perfMult;
+    const topSpeed = (this.surface === 'GRASS' ? effMaxSpeed * 0.62 : effMaxSpeed) + (this.drsActive ? this.drsBonus * Math.max(0.6, this.perfMult) : 0);
 
     if (input.throttle > 0) {
-      const speedRatio = Math.max(0, vLong / topSpeed);
+      const speedRatio = Math.max(0, vLong / Math.max(1, topSpeed));
       const powerCurve = Math.max(0.28, 1.0 - 0.62 * speedRatio * speedRatio);
       const drsPower = this.drsActive ? 1.14 : 1.0;
       const throttleGrip = this.surface === 'GRASS' ? 0.78 : gripMult;
       // Slight traction reduction if steering sharply at low speed (friction circle)
       const tractionPenalty = 1.0 - Math.min(0.22, Math.abs(this.steerAngle) * 0.45);
-      longAccel += (this.engineForce / this.mass) * input.throttle * powerCurve * drsPower * throttleGrip * tractionPenalty;
+      longAccel += (this.engineForce / this.mass) * this.perfMult * input.throttle * powerCurve * drsPower * throttleGrip * tractionPenalty;
     }
 
     if (input.brake > 0) {
@@ -217,7 +219,8 @@ export class CarPhysics {
     const ackermannYaw = (vLong / this.wheelbase) * Math.tan(this.steerAngle) * 1.42;
 
     // Max lateral G available from mechanical + aerodynamic downforce grip
-    const maxLatAccel = (totalNormalLoad / this.mass) * 1.85 * gripMult * weightTransferFront;
+    const gripPerfScale = this.perfMult > 1.0 ? (1.0 + (this.perfMult - 1.0) * 1.4) : Math.max(0.75, this.perfMult);
+    const maxLatAccel = (totalNormalLoad / this.mass) * 1.85 * gripMult * weightTransferFront * gripPerfScale;
     const requestedLatAccel = Math.abs(ackermannYaw * vLong);
 
     // Understeer saturation if driver enters a corner too fast (exceeds tire friction circle)
