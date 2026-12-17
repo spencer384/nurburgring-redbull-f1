@@ -902,6 +902,29 @@ html, body {
   justify-content: flex-end;
 }
 
+.lobby-version-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: #7f93b8;
+  font-weight: 700;
+}
+
+.version-pill {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(255, 209, 0, 0.14);
+  border: 1px solid rgba(255, 209, 0, 0.4);
+  color: #ffd100;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
 .btn-primary,
 .btn-secondary {
   padding: 12px 22px;
