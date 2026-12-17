@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nürburgring GP — Red Bull F1 Racing</title>
-  <script type="module" crossorigin src="./assets/index-CO-l8lmx.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cw_T0y83.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>APEX FORMULA — Red Bull F1 World Championship</title>
+  <script type="module" crossorigin src="./assets/index-B5RQahOs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DVj154Dt.css">
 </head>
 <body>
   <div id="canvas-container"></div>
@@ -50,7 +50,7 @@
           <div class="hero-badges">
             <span>🏎️ 4 大世界名賽道</span>
             <span>👑 滑步車～維斯塔潘 AI</span>
-            <span>📱 手機陀螺儀＋方向鍵</span>
+            <span>🕹️ 類比搖桿＋陀螺儀</span>
             <span>⚙️ 4 檔畫質即時切換</span>
           </div>
         </div>
@@ -115,7 +115,7 @@
         </div>
         <div class="lobby-version-bar">
           <span>APEX FORMULA WORLD EDITION</span>
-          <span class="version-pill" id="app-version">v2.0.0</span>
+          <span class="version-pill" id="app-version">v2.1.0</span>
         </div>
       </div>
     </div>
@@ -162,20 +162,32 @@
     <div id="corner-advisory" class="corner-advisory hidden"></div>
     <div id="purple-lap-banner" class="purple-lap-banner hidden">🟣 PURPLE LAP · NEW TRACK RECORD!</div>
 
-    <!-- Mobile Gyroscope & Touch Pedals Overlay -->
+    <!-- Portrait Rotate Hint Banner (Mobile Portrait Only, Non-Blocking) -->
+    <div id="rotate-hint" class="rotate-hint hidden">
+      <span>📱 建議橫持手機進入全螢幕，享受最佳寬螢幕視野</span>
+      <button id="btn-rotate-fs" type="button">橫屏全螢幕</button>
+      <button id="btn-rotate-dismiss" type="button" aria-label="關閉提示">✕</button>
+    </div>
+
+    <!-- Mobile Gyroscope & Analog Virtual Joystick Overlay -->
     <div id="mobile-controls" class="hidden">
       <div class="mobile-top-bar">
         <button id="btn-gyro" class="m-pill" type="button">📱 陀螺:關</button>
-        <button id="btn-calibrate" class="m-pill" type="button" title="校正中心">🎯 校正</button>
-        <button id="btn-cam-touch" class="m-pill" type="button" title="切換視角">📷 視角</button>
-        <button id="btn-reset-touch" class="m-pill" type="button" title="重置賽車">↺ 重置</button>
+        <button id="btn-calibrate" class="m-pill" type="button" title="校正中心">🎯</button>
+        <button id="btn-cam-touch" class="m-pill" type="button" title="切換視角">📷</button>
+        <button id="btn-fullscreen-touch" class="m-pill" type="button" title="橫屏全螢幕">⛶</button>
+        <button id="btn-reset-touch" class="m-pill" type="button" title="重置賽車">↺</button>
         <button id="btn-settings-mobile" class="m-pill" type="button" title="畫質與設定">⚙️</button>
         <span id="gyro-status" class="gyro-status hidden">陀螺儀: 關</span>
       </div>
       <div class="mobile-pedals">
-        <div class="steer-pad">
-          <button id="btn-steer-left" class="steer-btn" type="button" aria-label="左轉">◀</button>
-          <button id="btn-steer-right" class="steer-btn" type="button" aria-label="右轉">▶</button>
+        <div id="steer-joystick" class="steer-joystick" role="slider" aria-label="類比轉向搖桿">
+          <div class="joy-ring">
+            <span class="joy-arrow joy-left">◀</span>
+            <span class="joy-center-mark"></span>
+            <span class="joy-arrow joy-right">▶</span>
+          </div>
+          <div id="joy-knob" class="joy-knob"></div>
         </div>
         <div class="pedal-right-group">
           <button id="btn-drs-touch" class="pedal-drs" type="button">DRS</button>

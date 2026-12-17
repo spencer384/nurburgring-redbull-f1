@@ -434,8 +434,14 @@ document.querySelectorAll('#quality-group .seg-btn').forEach((btn) => {
   });
 });
 
-btnStartRace?.addEventListener('click', () => closeLobby(false));
-btnResumeRace?.addEventListener('click', () => closeLobby(true));
+btnStartRace?.addEventListener('click', () => {
+  mobile.enterLandscapeFullscreen();
+  closeLobby(false);
+});
+btnResumeRace?.addEventListener('click', () => {
+  mobile.enterLandscapeFullscreen();
+  closeLobby(true);
+});
 btnSettingsOpen?.addEventListener('click', () => openLobby(hasStartedOnce));
 btnSettingsMobile?.addEventListener('click', () => openLobby(hasStartedOnce));
 
